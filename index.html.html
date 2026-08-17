@@ -3,397 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nagaland Research Dashboard | Interactive Repository</title>
+    <title>Nagaland Research Dashboard | Three-Lens Framework</title>
     
-    <!-- Chart.js for Data Visualization -->
+    <!-- Chart.js & Leaflet.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- Leaflet.js for Interactive Maps -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <style>
-        /* CSS Styling - Vibrant & Interactive Layout */
+        /* CSS Styling - Academic & Interactive Layout */
         :root {
-            --bg-color: #f8fafc;
-            --text-color: #1e293b;
-            --sidebar-bg: #0f172a;
-            --sidebar-text: #e2e8f0;
-            --card-bg: #ffffff;
-            --accent: #059669; /* Forest green */
-            --accent-light: #d1fae5;
-            --accent-alt: #0284c7; /* Ocean blue */
-            --accent-alt-light: #e0f2fe;
-            --danger: #be123c;
-            --danger-light: #ffe4e6;
-            --warning: #ea580c;
-            --warning-light: #ffedd5;
-            --purple: #7e22ce;
-            --purple-light: #f3e8ff;
+            --bg-color: #f8fafc; --text-color: #1e293b; --sidebar-bg: #0f172a; --sidebar-text: #e2e8f0;
+            --card-bg: #ffffff; --accent: #059669; --accent-light: #d1fae5;
+            --policy: #0284c7; --policy-light: #e0f2fe;
+            --politics: #be123c; --politics-light: #ffe4e6;
+            --governance: #7e22ce; --governance-light: #f3e8ff;
+            --neutral: #64748b;
         }
 
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            line-height: 1.6;
-        }
+        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg-color); color: var(--text-color); display: flex; height: 100vh; overflow: hidden; line-height: 1.6; }
 
         /* Sidebar Navigation */
-        .sidebar {
-            width: 280px;
-            background-color: var(--sidebar-bg);
-            color: var(--sidebar-text);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            flex-shrink: 0;
-            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
-            z-index: 10;
-        }
-
-        .sidebar h2 { font-size: 1.3rem; margin-bottom: 20px; color: white; border-bottom: 2px solid #334155; padding-bottom: 15px;}
+        .sidebar { width: 280px; background-color: var(--sidebar-bg); color: var(--sidebar-text); padding: 20px; display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; box-shadow: 4px 0 15px rgba(0,0,0,0.1); z-index: 10; }
+        .sidebar h2 { font-size: 1.2rem; margin-bottom: 20px; color: white; border-bottom: 2px solid #334155; padding-bottom: 15px;}
         .sidebar .nav-section { margin-top: 20px; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.05em; margin-bottom: 8px; padding-left: 10px; font-weight: bold;}
-        
-        .sidebar a {
-            color: var(--sidebar-text);
-            text-decoration: none;
-            padding: 10px 12px;
-            margin-bottom: 4px;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            font-size: 0.95rem;
-        }
-
-        .sidebar a:hover { background-color: var(--accent); color: white; transform: translateX(5px); }
+        .sidebar a { color: var(--sidebar-text); text-decoration: none; padding: 8px 12px; margin-bottom: 4px; border-radius: 8px; transition: all 0.2s ease; font-size: 0.9rem; }
+        .sidebar a:hover { background-color: #334155; color: white; transform: translateX(5px); }
 
         /* Main Content Area */
-        .main-content {
-            flex: 1;
-            padding: 40px;
-            overflow-y: auto;
-            scroll-behavior: smooth;
-        }
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; scroll-behavior: smooth; }
 
-        /* Interactive Hero Banner with Gradient */
-        .hero {
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(5, 150, 105, 0.85) 100%), url('https://images.unsplash.com/photo-1626025442295-88698188091a?q=80&w=2000&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
-            color: white;
-            padding: 80px 40px;
-            border-radius: 16px;
-            margin-bottom: 40px;
-            box-shadow: 0 10px 30px rgba(5, 150, 105, 0.2);
-        }
+        /* Hero Banner */
+        .hero { background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.7) 100%), url('https://images.unsplash.com/photo-1626025442295-88698188091a?q=80&w=2000&auto=format&fit=crop'); background-size: cover; background-position: center; color: white; padding: 60px 40px; border-radius: 12px; margin-bottom: 40px; }
+        .hero h1 { margin: 0; font-size: 2.5rem; }
+        .hero p { font-size: 1.1rem; margin-top: 15px; opacity: 0.95; max-width: 800px; }
 
-        .hero h1 { margin: 0; font-size: 3rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
-        .hero p { font-size: 1.25rem; margin-top: 15px; opacity: 0.95; max-width: 700px; line-height: 1.5; }
+        /* Titles */
+        h2.section-title { border-bottom: 3px solid #cbd5e1; padding-bottom: 10px; margin-top: 60px; color: #0f172a; font-size: 1.8rem; }
+        .lens-a { border-bottom-color: var(--policy); color: var(--policy); }
+        .lens-b { border-bottom-color: var(--politics); color: var(--politics); }
+        .lens-c { border-bottom-color: var(--governance); color: var(--governance); }
 
-        /* Titles and Dividers */
-        h2.section-title { 
-            border-bottom: 3px solid var(--accent-light); 
-            padding-bottom: 10px; 
-            margin-top: 70px; 
-            color: #0f172a; 
-            font-size: 2rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        /* Grids and Cards */
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-top: 20px; }
+        .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 25px; margin-top: 20px; }
         
-        /* Stats Grid - Hover Effects */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .stat-card {
-            background: var(--card-bg);
-            padding: 25px 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            text-align: center;
-            border-bottom: 4px solid var(--accent);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
-        .stat-card h3 { margin: 0; font-size: 0.9rem; color: #64748b; text-transform: uppercase; font-weight: bold;}
-        .stat-card p { margin: 15px 0 0 0; font-size: 2rem; font-weight: 800; color: var(--text-color); }
-
-        /* Standard Cards - Interactive */
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 25px;
-            margin-top: 25px;
-        }
-
-        .card {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
-            border: 1px solid #e2e8f0;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); border-color: var(--accent-light); }
-
-        .card h3 { margin-top: 0; color: #0f172a; font-size: 1.3rem; margin-bottom: 12px;}
+        .card, .media-card { background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .card h3, .media-card h3 { margin-top: 0; color: #0f172a; font-size: 1.2rem; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;}
         
-        /* Thematic Tags */
-        .tag { padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; display: inline-block; width: fit-content; font-weight: 700; margin-bottom: 15px; letter-spacing: 0.5px;}
-        .tag.policy { background: var(--accent-light); color: var(--accent); }
-        .tag.history { background: var(--accent-alt-light); color: var(--accent-alt); }
-        .tag.conflict { background: var(--danger-light); color: var(--danger); }
-        .tag.geo { background: var(--warning-light); color: var(--warning); }
-        .tag.culture { background: var(--purple-light); color: var(--purple); }
+        .tag { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+        .tag.policy { background: var(--policy-light); color: var(--policy); }
+        .tag.politics { background: var(--politics-light); color: var(--politics); }
+        .tag.gov { background: var(--governance-light); color: var(--governance); }
 
-        .card p { flex-grow: 1; line-height: 1.7; color: #475569; font-size: 1rem; margin-top: 0;}
-        .source-link { display: inline-block; margin-top: 20px; color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 5px;}
-        .source-link:hover { color: var(--accent-alt); }
+        /* Tables for Schemes/Metrics */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        .data-table th, .data-table td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+        .data-table th { background-color: #f8fafc; color: #334155; font-weight: bold; }
+        .data-table tr:nth-child(even) { background-color: #f8fafc; }
 
-        /* Media, Maps, and Charts Grid */
-        .media-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-            gap: 30px;
-            margin-top: 25px;
-        }
-        
-        .media-card {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e2e8f0;
-        }
-        .media-card h3 { margin-top: 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; margin-bottom: 20px; color: #0f172a;}
+        /* Timeline Specific */
+        .timeline-item { border-left: 3px solid var(--politics); padding-left: 20px; margin-bottom: 20px; position: relative; }
+        .timeline-item::before { content: ''; position: absolute; left: -10px; top: 0; width: 17px; height: 17px; background: white; border: 3px solid var(--politics); border-radius: 50%; }
+        .timeline-date { font-weight: bold; color: var(--politics); margin-bottom: 5px; font-size: 0.9rem;}
 
-        img.content-img {
-            width: 100%;
-            border-radius: 10px;
-            height: 350px;
-            object-fit: cover;
-            margin-bottom: 20px;
-            transition: transform 0.5s ease;
-        }
-        img.content-img:hover { transform: scale(1.02); }
-
-        .chart-container { position: relative; height: 350px; width: 100%; }
-        
-        /* Interactive Map Container */
-        #map { height: 400px; width: 100%; border-radius: 10px; z-index: 1; }
-
-        /* Search Bar for Live Data */
-        .search-container { margin-bottom: 20px; margin-top: 10px; }
-        .search-input {
-            width: 100%; max-width: 500px; padding: 15px 20px; font-size: 1rem;
-            border: 2px solid #e2e8f0; border-radius: 30px; outline: none;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-        .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-light); }
+        #map { height: 350px; width: 100%; border-radius: 10px; z-index: 1; margin-top: 15px;}
+        .chart-container { position: relative; height: 300px; width: 100%; }
 
     </style>
 </head>
 <body>
 
-    <!-- SIDEBAR NAVIGATION -->
+    <!-- SIDEBAR -->
     <div class="sidebar">
-        <h2>Nagaland Repository</h2>
+        <h2>Nagaland Briefing</h2>
         
-        <div class="nav-section">Foundation</div>
-        <a href="#overview">Overview & Stats</a>
-        <a href="#map-section">Interactive Map</a>
-        <a href="#demographics">Data & Demographics</a>
+        <div class="nav-section">Context & Background</div>
+        <a href="#geography">Geography & Demographics</a>
+        <a href="#culture">Culture & Religion</a>
         
-        <div class="nav-section">Governance & History</div>
-        <a href="#governance">Policy & Governance</a>
-        <a href="#insurgency">Conflict & Peace Process</a>
-        <a href="#contemporary">Contemporary Issues</a>
+        <div class="nav-section" style="color: var(--policy-light);">A. Policy Lens</div>
+        <a href="#policy-economy">Economy & Fiscal Health</a>
+        <a href="#policy-schemes">Flagship Schemes & Social</a>
         
-        <div class="nav-section">Live Research</div>
-        <a href="#live-data" style="background: var(--accent); color: white; margin-top: 10px;">Search Live Database</a>
+        <div class="nav-section" style="color: var(--politics-light);">B. Politics Lens</div>
+        <a href="#politics-history">History & Naga Nationalism</a>
+        <a href="#politics-elections">Parties & Electoral Math</a>
+        
+        <div class="nav-section" style="color: var(--governance-light);">C. Governance Lens</div>
+        <a href="#gov-machinery">Admin & Local Bodies</a>
+        <a href="#gov-frictions">Frictions, Law & Order</a>
+        
+        <div class="nav-section">Database</div>
+        <a href="#live-data" style="background: #334155; color: white;">Live Research Links</a>
     </div>
 
-    <!-- MAIN DASHBOARD AREA -->
+    <!-- MAIN CONTENT -->
     <div class="main-content">
         
-        <!-- Hero Section -->
         <div class="hero" id="overview">
-            <h1>Nagaland Research Portal</h1>
-            <p>An interactive academic and policy-oriented dashboard detailing the history, governance, socio-economic fabric, and geopolitical significance of India's 16th state.</p>
+            <h1>Nagaland: The Three-Lens Framework</h1>
+            <p>A structured briefing document organizing the state's geopolitical, socio-economic, and administrative landscape through the strict lenses of <strong>Policy, Politics, and Governance</strong>.</p>
         </div>
 
-        <!-- Foundational Stats -->
-        <div class="stats-grid">
-            <div class="stat-card"><h3>Formation Date</h3><p>Dec 1, 1963</p></div>
-            <div class="stat-card"><h3>Capital</h3><p>Kohima</p></div>
-            <div class="stat-card"><h3>Largest City</h3><p>Dimapur</p></div>
-            <div class="stat-card"><h3>Districts</h3><p>16</p></div>
-            <div class="stat-card"><h3>Population</h3><p>1.97M</p></div>
-            <div class="stat-card"><h3>Literacy</h3><p>79.5%</p></div>
-        </div>
-
-        <!-- INTERACTIVE MAP & GEOGRAPHY -->
-        <h2 class="section-title" id="map-section">Geography & Interactive Map</h2>
-        <div class="media-grid">
-            <div class="media-card" style="grid-column: 1 / -1;">
-                <h3>Explore Nagaland (Interactive)</h3>
-                <p style="margin-bottom: 15px; color: #475569;">Use your mouse to pan and zoom. Click the marker for details. Nagaland shares a highly strategic international border with Myanmar to the east.</p>
+        <!-- BACKGROUND: GEOGRAPHY & CULTURE -->
+        <h2 class="section-title">Background & Context</h2>
+        <div class="media-grid" id="geography">
+            <div class="media-card">
+                <h3>Geography & Demography (Census & Metrics)</h3>
+                <p>Located in India's Northeast, Nagaland shares a highly sensitive international border with Myanmar. The terrain is overwhelmingly mountainous.</p>
+                <ul style="font-size: 0.9rem; color: #475569;">
+                    <li><strong>Metrics vs National:</strong> HDI stands at ~0.679 (Mid-tier). Literacy (79.5%) is above the national average.</li>
+                    <li><strong>Demography:</strong> Predominantly tribal. Concerns over undocumented immigration exist, though less volatile than in neighboring Assam.</li>
+                    <li><strong>Districts:</strong> 16 districts (recently expanded).</li>
+                </ul>
                 <div id="map"></div>
             </div>
+            
+            <div class="media-card" id="culture">
+                <h3>Culture, Religion & Identity</h3>
+                <p>A hyper-diverse state comprising over 17 major tribes, each with distinct languages and customary laws.</p>
+                <ul style="font-size: 0.9rem; color: #475569;">
+                    <li><strong>Religion:</strong> Over 87% Christian (mostly Baptist). The dynamic between Christianisation and the subtle push of Hindutva/RSS-affiliated socio-cultural fronts remains a complex undercurrent.</li>
+                    <li><strong>Festivals & Cuisine:</strong> The state-sponsored <em>Hornbill Festival</em> acts as a massive soft-power and tourism driver. Cuisine heavily features fermented bamboo shoot, Axone (fermented soybean), and smoked meats.</li>
+                    <li><strong>Pop Culture:</strong> Portrayals in mainstream media (e.g., Amazon's <em>The Family Man</em>) have sparked debates over the stereotypical representation of Naga history and insurgency.</li>
+                </ul>
+            </div>
         </div>
 
-        <!-- DEMOGRAPHICS & CHARTS -->
-        <h2 class="section-title" id="demographics">Demographics & Society</h2>
+        <!-- LENS A: POLICY -->
+        <h2 class="section-title lens-a" id="policy-economy">Lens A: Policy Choices & Substance</h2>
+        <div class="card-grid">
+            <div class="card" style="grid-column: 1 / -1;">
+                <h3>Economic Model & Fiscal Health</h3>
+                <span class="tag policy">Fiscal Dynamics</span>
+                <p>The state operates a heavily <strong>agrarian and services-based economic model</strong> with a near-absent industrial sector. Investor confidence is low due to poor connectivity, land tenure laws (Art 371A), and extortion via insurgent "taxation".</p>
+                <p><strong>CAG 2025 Audit Findings:</strong> The latest CAG Report highlights severe fiscal fragility. The state relies overwhelmingly on Central transfers (Grants-in-aid and share in central taxes make up over 85% of revenue receipts). Fiscal deficit targets are frequently breached.</p>
+                <p><strong>Success/Failure:</strong> The <em>Nagaland Liquor Total Prohibition Act, 1989</em> is a landmark policy heavily backed by the Church. However, it is widely considered an administrative failure, creating a massive parallel bootlegging economy and loss of excise revenue.</p>
+            </div>
+        </div>
+
+        <div class="media-card" id="policy-schemes" style="margin-top: 20px;">
+            <h3>Flagship Schemes & Social Sector Architecture</h3>
+            <p style="font-size: 0.9rem;">Health and education indicators present a mixed picture. NFHS-5 data shows good performance in child immunization but struggles with maternal health infra. UDISE data points to high dropout rates at secondary levels.</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Sector</th>
+                        <th>Key Schemes / Initiatives</th>
+                        <th>Impact / Focus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Health</strong></td>
+                        <td>CMHIS (Chief Minister Health Insurance Scheme)</td>
+                        <td>Aims to provide universal health coverage bridging gaps left by Ayushman Bharat.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Digital / DPI</strong></td>
+                        <td>IndiaStack Integration & e-District</td>
+                        <td>Expanding fiber connectivity to villages; digitizing ILP (Inner Line Permit) and scholarship portals.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Livelihood</strong></td>
+                        <td>ODOP (One District One Product)</td>
+                        <td>Promoting indigenous goods (e.g., Kholar beans, Naga King Chilli) for export.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- LENS B: POLITICS -->
+        <h2 class="section-title lens-b" id="politics-history">Lens B: The Contest for Power</h2>
+        
         <div class="media-grid">
             <div class="media-card">
-                <h3>Population by Major Districts (Lakhs)</h3>
-                <div class="chart-container">
-                    <canvas id="districtChart"></canvas>
+                <h3>Electoral Math & Party Systems</h3>
+                <span class="tag politics">Electoral Politics</span>
+                <p>Nagaland's politics revolves around personalities, tribal affiliations, and money power rather than deep ideological divides. The ruling party's relationship with the Centre is strictly pragmatic: the state needs central funds.</p>
+                <ul style="font-size: 0.9rem; color: #475569;">
+                    <li><strong>Current Trajectory:</strong> Dominated by Chief Minister Neiphiu Rio (NDPP). Rio has successfully navigated transitions from NPF to NDPP, maintaining an unbroken grip on power.</li>
+                    <li><strong>Rise of BJP:</strong> The BJP has moved from a fringe player to a crucial kingmaker, currently in alliance with the NDPP. They successfully leveraged developmental narratives to overcome the "anti-Christian" tag.</li>
+                    <li><strong>Opposition:</strong> Historically dominated by Congress, but the opposition space is currently fractured, with NPF weakened and Congress struggling to rebuild.</li>
+                </ul>
+            </div>
+            
+            <div class="media-card" style="max-height: 400px; overflow-y: auto;">
+                <h3>Political History & Insurgency Timeline</h3>
+                <div class="timeline-item">
+                    <div class="timeline-date">1947 & 1963</div>
+                    Naga National Council (NNC) declares independence (1947). Following the 16-Point Agreement, Nagaland attains Statehood (1963).
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">1997 & 2015</div>
+                    NSCN-IM signs ceasefire (1997). Signs the opaque <strong>Framework Agreement</strong> (2015) with the GoI regarding 'Nagalim' (Greater Nagaland) and sovereignty demands.
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">July 2026 (Recent Update)</div>
+                    <strong>NSCN-IM Split:</strong> A significant factional break within the NSCN-IM leadership over the protracted stalemate regarding the Naga Flag and Yehzabo (Constitution), severely complicating the peace process.
                 </div>
             </div>
-            <div class="media-card">
-                <h3>Religious Demographics (Census 2011)</h3>
-                <div class="chart-container">
-                    <canvas id="religionChart"></canvas>
-                </div>
-                <p style="margin-top: 15px; font-size: 0.9rem; color: #64748b;">The Church (specifically the Nagaland Baptist Church Council) is a foundational pillar in civil society, deeply influencing state politics and peace initiatives.</p>
-            </div>
         </div>
 
-        <!-- GOVERNANCE & POLICY -->
-        <h2 class="section-title" id="governance">Governance, Policy & History</h2>
-        <div class="card-grid">
-            <div class="card">
-                <h3>Article 371A</h3>
-                <span class="tag policy">Constitutional Safeguard</span>
-                <p>Ensures no act of Parliament applies to Nagaland regarding religious/social practices, customary law, or ownership/transfer of land unless the State Assembly resolves it.</p>
-            </div>
-            <div class="card">
-                <h3>Village Development Boards (VDB)</h3>
-                <span class="tag culture">Local Governance</span>
-                <p>A unique decentralized planning model established in the 1970s. VDBs function under traditional Village Councils and receive direct funding for grassroots development.</p>
-            </div>
-            <div class="card">
-                <h3>The 16-Point Agreement (1960)</h3>
-                <span class="tag history">Historical Accord</span>
-                <p>Signed between the Government of India and the Naga People's Convention. This foundational document directly led to the creation of the State of Nagaland in 1963.</p>
-            </div>
-        </div>
-
-        <!-- CONFLICT & CONTEMPORARY ISSUES -->
-        <h2 class="section-title" id="insurgency">Conflict & Contemporary Politics</h2>
-        <div class="card-grid">
-            <div class="card">
-                <h3>The NSCN & Peace Process</h3>
-                <span class="tag conflict">Geopolitics</span>
-                <p>The NSCN-IM has been in a ceasefire with the GoI since 1997. A Framework Agreement was signed in 2015, but resolution is stalled over demands for a separate Naga flag and constitution (Yehzabo).</p>
-            </div>
-            <div class="card">
-                <h3>Demand for Frontier Nagaland</h3>
-                <span class="tag danger">Contemporary Crisis</span>
-                <p>The Eastern Nagaland Peoples' Organization (ENPO), representing six eastern districts, is actively demanding a separate state/territory due to alleged decades of developmental neglect.</p>
-            </div>
-            <div class="card">
-                <h3>Women in Governance</h3>
-                <span class="tag policy">Social Justice</span>
-                <p>Despite high female literacy, traditional political bodies are patriarchal. Following a decades-long legal battle over 33% reservation in local bodies, Nagaland elected its first two women MLAs in 2023.</p>
-            </div>
-        </div>
-
-        <!-- INTERACTIVE LIVE DATA SECTION -->
-        <h2 class="section-title" id="live-data">Live Research Database</h2>
-        <p>This data is fetched live from your Google Sheet. <strong>Use the search bar below to instantly filter resources by keyword, category, or title.</strong></p>
+        <!-- LENS C: GOVERNANCE -->
+        <h2 class="section-title lens-c" id="gov-machinery">Lens C: The Machinery of the State</h2>
         
-        <div class="search-container">
-            <input type="text" id="searchInput" class="search-input" placeholder="Search for 'Policy', 'History', or any keyword..." onkeyup="filterData()">
+        <div class="card-grid">
+            <div class="card">
+                <h3>Admin & Local Self-Government</h3>
+                <span class="tag gov">State Capacity</span>
+                <p>Governance operates on a dual track: formal bureaucracy vs traditional bodies. <strong>Village Councils and Tribal Hohos</strong> wield immense power.</p>
+                <p><strong>Flashpoint (ULB Reservations):</strong> Following decades of friction between customary bodies (who opposed women's reservation) and constitutional mandates, Nagaland successfully held Urban Local Body elections with 33% women's reservation, marking a paradigm shift in local governance.</p>
+            </div>
+            
+            <div class="card">
+                <h3>Law, Order & Special Provisions</h3>
+                <span class="tag gov">Legal Framework</span>
+                <p><strong>Article 371A</strong> protects customary law and land tenure. The <strong>Inner Line Permit (ILP)</strong> regulates outsider entry.</p>
+                <p><strong>AFSPA & Crime:</strong> The Armed Forces (Special Powers) Act remains a highly emotional flashpoint, with civil society constantly demanding its repeal. While traditional street crime is low, extortion by underground groups drastically harms the ease of doing business.</p>
+            </div>
+            
+            <div class="card" id="gov-frictions">
+                <h3>Centre-State & Structural Frictions</h3>
+                <span class="tag gov">Federal Dynamics</span>
+                <p>Frictions occasionally flare between the Governor's office (viewed as the Centre's eye) and the State cabinet over law and order reporting.</p>
+                <p><strong>Case Study: FNTA (Feb 2026)</strong><br>To address severe development deficits in Eastern Nagaland, the GoI and ENPO agreed on the <em>Frontier Nagaland Territorial Authority (FNTA)</em> on Feb 5, 2026. This creates a powerful autonomous council with direct central funding, effectively restructuring the state's governance architecture without bifurcating its borders.</p>
+            </div>
         </div>
 
+        <!-- DATABASE -->
+        <h2 class="section-title" id="live-data">Live Document Database</h2>
+        <input type="text" id="searchInput" style="width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;" placeholder="Search reports, schemes, policies..." onkeyup="filterData()">
+        
         <div class="card-grid" id="google-sheet-data">
-            <p>Loading active research data from Google Sheets...</p>
+            <p>Loading active research data...</p>
         </div>
 
-        <!-- Footer buffer -->
         <div style="height: 100px;"></div>
-
     </div>
 
-    <!-- JAVASCRIPT ENGINES -->
+    <!-- SCRIPTS -->
     <script>
-        // --- 1. LEAFLET INTERACTIVE MAP ---
-        // Initialize map centered on Kohima
-        var map = L.map('map').setView([25.6751, 94.1086], 8);
-        
-        // Add vibrant OpenStreetMap tiles
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
-        }).addTo(map);
+        // Leaflet Map Setup
+        var map = L.map('map').setView([25.6751, 94.1086], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        L.marker([25.6751, 94.1086]).addTo(map).bindPopup('<b>Kohima</b><br>Capital & Administrative Center');
+        L.marker([26.2800, 94.8300]).addTo(map).bindPopup('<b>Eastern Nagaland</b><br>Focus of the new FNTA (2026)');
 
-        // Add a marker for Kohima
-        L.marker([25.6751, 94.1086]).addTo(map)
-            .bindPopup('<b>Kohima</b><br>Capital City of Nagaland.')
-            .openPopup();
-            
-        // Add a marker for Dimapur
-        L.marker([25.9069, 93.7275]).addTo(map)
-            .bindPopup('<b>Dimapur</b><br>Commercial Hub & Largest City.');
-
-
-        // --- 2. CHART.JS VISUALIZATIONS ---
-        
-        // Chart A: Bar Chart for Districts
-        const ctxBar = document.getElementById('districtChart').getContext('2d');
-        new Chart(ctxBar, {
-            type: 'bar',
-            data: {
-                labels: ['Dimapur', 'Kohima', 'Mon', 'Tuensang', 'Mokokchung', 'Wokha'],
-                datasets: [{
-                    label: 'Population (Lakhs)',
-                    data: [3.78, 2.67, 2.50, 1.96, 1.94, 1.66],
-                    backgroundColor: 'rgba(2, 132, 199, 0.8)', // Ocean blue
-                    borderColor: 'rgba(2, 132, 199, 1)',
-                    borderWidth: 1,
-                    borderRadius: 6
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-        });
-
-        // Chart B: Donut Chart for Religion
-        const ctxDonut = document.getElementById('religionChart').getContext('2d');
-        new Chart(ctxDonut, {
-            type: 'doughnut',
-            data: {
-                labels: ['Christian (87.9%)', 'Hindu (8.7%)', 'Muslim (2.5%)', 'Other (0.9%)'],
-                datasets: [{
-                    data: [87.9, 8.7, 2.5, 0.9],
-                    backgroundColor: ['#059669', '#ea580c', '#0284c7', '#94a3b8'],
-                    hoverOffset: 10
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false }
-        });
-
-
-        // --- 3. GOOGLE SHEETS LIVE DATA ENGINE ---
+        // Google Sheets Engine
         const sheetCSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSO1s8dmFKTzUgVNrsruSUWYcNvQb1LiizuWAVlU3o2bR1AryqIOj9VNdMN0R8gOQAergx4S1j5aiI_/pub?output=csv';
 
         async function fetchSheetData() {
             try {
                 const response = await fetch(sheetCSV_URL);
                 const data = await response.text();
-                
                 const rows = data.split('\n').slice(1); 
                 const container = document.getElementById('google-sheet-data');
                 container.innerHTML = ''; 
@@ -403,46 +267,33 @@
                     if (columns && columns.length >= 4) {
                         const title = columns[0].replace(/"/g, '');
                         const category = columns[1].replace(/"/g, '');
-                        const description = columns[2].replace(/"/g, '');
+                        const desc = columns[2].replace(/"/g, '');
                         const link = columns[3].replace(/"/g, '');
 
-                        const cardHTML = `
+                        container.innerHTML += `
                             <div class="card live-card">
                                 <h3>${title}</h3>
                                 <span class="tag" style="background: #e2e8f0; color: #334155;">${category}</span>
-                                <p>${description}</p>
-                                <a href="${link}" target="_blank" class="source-link">Access Resource →</a>
+                                <p style="font-size: 0.9rem;">${desc}</p>
+                                <a href="${link}" target="_blank" style="color: var(--policy); font-weight: bold; text-decoration: none;">Read Document →</a>
                             </div>
                         `;
-                        container.innerHTML += cardHTML;
                     }
                 });
-                
-                if (container.innerHTML === '') {
-                    container.innerHTML = '<p style="color: #64748b; grid-column: 1 / -1;">No live links found in the spreadsheet yet.</p>';
-                }
             } catch (error) {
-                document.getElementById('google-sheet-data').innerHTML = "<p style='color: #be123c;'>Error loading live data.</p>";
+                document.getElementById('google-sheet-data').innerHTML = "<p>Error loading live data.</p>";
             }
         }
-
         fetchSheetData();
 
-        // --- 4. INTERACTIVE SEARCH FILTER ENGINE ---
+        // Search Filter
         function filterData() {
             let input = document.getElementById('searchInput').value.toLowerCase();
-            let cards = document.getElementsByClassName('live-card'); // Target only live data cards
-            
+            let cards = document.getElementsByClassName('live-card');
             for (let i = 0; i < cards.length; i++) {
-                let cardText = cards[i].innerText.toLowerCase();
-                // If the typed text is in the card, show it. Otherwise, hide it.
-                if (cardText.includes(input)) {
-                    cards[i].style.display = "";
-                } else {
-                    cards[i].style.display = "none";
-                }
+                cards[i].style.display = cards[i].innerText.toLowerCase().includes(input) ? "" : "none";
             }
         }
     </script>
 </body>
-</html>
+</html>7
